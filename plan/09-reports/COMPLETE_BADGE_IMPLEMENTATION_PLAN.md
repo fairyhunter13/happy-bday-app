@@ -337,119 +337,7 @@ jobs:
 
 ---
 
-## Part 3: Claude Code Slash Command
-
-### Create: `.claude/skills/update-badges.md`
-
-**Purpose:** Manual Claude Code command to update badges
-
-````markdown
----
-description: Update all GitHub Pages badge JSON files with latest metrics
-globs:
-  - "docs/*-badge.json"
-  - "coverage/coverage-summary.json"
-  - "reports/mutation/mutation.json"
----
-
-# Update GitHub Pages Badges
-
-This skill updates all badge JSON files with the latest metrics from test runs, coverage reports, and other sources.
-
-## Usage
-
-```bash
-/update-badges
-```
-
-## What It Does
-
-1. **Reads latest metrics** from:
-   - Coverage report (coverage/coverage-summary.json)
-   - Test results (from latest CI run)
-   - Security scan results (npm audit)
-   - Mutation testing results (reports/mutation/)
-   - Performance metrics (from performance tests)
-
-2. **Updates badge JSON files** in docs/:
-   - test-badge.json
-   - coverage-badge.json
-   - security-badge.json
-   - mutation-badge.json
-   - build-duration-badge.json
-   - performance-badge.json
-   - health-badge.json
-
-3. **Commits and pushes** changes to trigger GitHub Pages deployment
-
-## Example Output
-
-```
-Updating badge data...
-✓ Test badge: 992 passing
-✓ Coverage badge: 88.42%
-✓ Security badge: 0 critical, 0 high
-✓ Mutation badge: 85.2%
-✓ Build duration: 4m 23s
-
-Committing changes...
-Badge data updated successfully!
-```
-
-## Implementation
-
-```bash
-#!/bin/bash
-set -e
-
-echo "📊 Updating GitHub Pages badges..."
-
-# Get coverage
-if [ -f "coverage/coverage-summary.json" ]; then
-  COVERAGE=$(jq -r '.total.lines.pct' coverage/coverage-summary.json)
-  echo "✓ Coverage: $COVERAGE%"
-else
-  COVERAGE="N/A"
-  echo "⚠ Coverage report not found"
-fi
-
-# Get test count
-TEST_COUNT=$(npm test 2>&1 | grep -oP '\d+(?= passing)' | tail -1 || echo "990+")
-echo "✓ Tests: $TEST_COUNT passing"
-
-# Update badge files
-cat > docs/coverage-badge.json <<EOF
-{
-  "schemaVersion": 1,
-  "label": "coverage",
-  "message": "$COVERAGE%",
-  "color": "brightgreen",
-  "namedLogo": "vitest"
-}
-EOF
-
-cat > docs/test-badge.json <<EOF
-{
-  "schemaVersion": 1,
-  "label": "tests",
-  "message": "$TEST_COUNT passing",
-  "color": "brightgreen",
-  "namedLogo": "vitest"
-}
-EOF
-
-# Commit
-git add docs/*-badge.json
-git commit -m "chore(badges): update badge data [skip ci]"
-git push
-
-echo "✅ Badge data updated and pushed!"
-```
-````
-
----
-
-## Part 4: Implementation Order
+## Part 3: Implementation Order
 
 ### Phase 1: Critical Fixes (IMMEDIATE)
 
@@ -473,8 +361,7 @@ echo "✅ Badge data updated and pushed!"
 ### Phase 3: Automation (HIGH VALUE)
 
 8. ✅ Create `update-badges.yml` workflow
-9. ✅ Create `/update-badges` Claude Code skill
-10. ✅ Test automation end-to-end
+9. ✅ Test automation end-to-end
 
 **Estimated Time:** 45 minutes
 **Impact:** HIGH - Eliminates manual badge maintenance
@@ -609,12 +496,6 @@ echo "✅ Badge data updated and pushed!"
    - Check badge JSONs updated
    - Verify GitHub Pages deployment
 
-4. **Manual Update Test**
-   - Run `/update-badges` command
-   - Verify badge files updated
-   - Check commit created
-   - Verify push successful
-
 ---
 
 ## Rollback Plan
@@ -622,8 +503,7 @@ echo "✅ Badge data updated and pushed!"
 If issues arise:
 1. Revert README.md to commit 882503e
 2. Remove update-badges.yml workflow
-3. Remove update-badges skill
-4. Manually fix badge data
+3. Manually fix badge data
 
 ---
 

@@ -180,7 +180,7 @@ Updated badges:
 - Build time: ${BUILD_DURATION}m
 - Mutation score: $MUTATION_SCORE%
 
-🤖 Updated via /update-badges command"
+🤖 Updated via scripts/update-badges.sh"
 
   echo -e "${GREEN}✓${NC} Changes committed"
 
